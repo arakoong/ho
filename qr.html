@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>테이블 사진 미션 QR (인쇄용)</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<style>
+@page{size:A4;margin:10mm}
+*{box-sizing:border-box}
+body{margin:0;font-family:'Noto Sans KR','Apple SD Gothic Neo','Malgun Gothic',sans-serif;color:#1d2430;background:#eee}
+.tip{max-width:190mm;margin:10px auto;font-size:14px;background:#fff;padding:10px 14px;border-radius:8px}
+.sheet{width:190mm;margin:0 auto;display:grid;grid-template-columns:repeat(3,1fr);gap:0;background:#fff}
+.c{height:92mm;border:0.3mm dashed #b9b9b9;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:5mm;text-align:center;break-inside:avoid}
+.c small{color:#9A7420;font-weight:700;font-size:9pt}
+.c h2{margin:1mm 0 3mm;font-size:20pt;color:#1F3A5F}
+.c .q{width:40mm;height:40mm}
+.c .q img,.c .q canvas{width:40mm!important;height:40mm!important}
+.c p{margin:3mm 0 0;font-size:9.5pt;line-height:1.5;word-break:keep-all}
+.c .r{font-size:7.5pt;color:#666;margin-top:2mm}
+@media print{body{background:#fff}.tip{display:none}.sheet{margin:0}}
+</style>
+</head>
+<body>
+<div class="tip">테이블 수는 주소 끝 <b>?n=9</b> 숫자로 바꿀 수 있습니다. 인쇄: Ctrl+P → A4, 배율 100%. 점선을 따라 잘라 테이블에 두세요.</div>
+<div class="sheet" id="s"></div>
+<script>
+const n=Math.min(30,Math.max(1,parseInt(new URLSearchParams(location.search).get('n')||'9',10)||9));
+const base='https://arakoong.github.io/ho/mission.html?t=';
+const s=document.getElementById('s');
+for(let t=1;t<=n;t++){
+  const c=document.createElement('div');c.className='c';
+  c.innerHTML=`<small>생활인의 밤</small><h2>${t}번 테이블</h2><div class="q" id="q${t}"></div><p><b>QR을 찍고</b><br>테이블 사진 미션에 도전하세요! 📸</p><div class="r">사진은 단톡방에 · 베스트 사진은 다음 날까지 반응 많은 사진</div>`;
+  s.appendChild(c);
+  new QRCode(document.getElementById('q'+t),{text:base+t,width:300,height:300,correctLevel:QRCode.CorrectLevel.M});
+}
+</script>
+</body>
+</html>

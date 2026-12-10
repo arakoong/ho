@@ -3,36 +3,52 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>사진 미션 QR (인쇄용)</title>
+<title>사진 미션 QR (포스트잇 7.5cm 인쇄용)</title>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <style>
-@page{size:A4;margin:10mm}
+@page{size:A4;margin:0}
 *{box-sizing:border-box}
-body{margin:0;font-family:'Noto Sans KR','Apple SD Gothic Neo','Malgun Gothic',sans-serif;color:#1d2430;background:#eee}
-.tip{max-width:190mm;margin:10px auto;font-size:14px;background:#fff;padding:10px 14px;border-radius:8px}
-.sheet{width:190mm;margin:0 auto;display:grid;grid-template-columns:repeat(3,1fr);gap:0;background:#fff}
-.c{height:92mm;border:0.3mm dashed #b9b9b9;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:5mm;text-align:center;break-inside:avoid}
-.c small{color:#9A7420;font-weight:700;font-size:9pt}
-.c h2{margin:1mm 0 3mm;font-size:20pt;color:#1F3A5F}
-.c .q{width:40mm;height:40mm}
-.c .q img,.c .q canvas{width:40mm!important;height:40mm!important}
-.c p{margin:3mm 0 0;font-size:9.5pt;line-height:1.5;word-break:keep-all}
-.c .r{font-size:7.5pt;color:#666;margin-top:2mm}
-@media print{body{background:#fff}.tip{display:none}.sheet{margin:0}}
+html,body{margin:0}
+body{font-family:'Noto Sans KR','Apple SD Gothic Neo','Malgun Gothic',sans-serif;color:#1d2430;background:#ddd}
+.tip{max-width:210mm;margin:10px auto;font-size:14px;line-height:1.7;background:#fff;padding:12px 16px;border-radius:8px}
+.tip a{color:#1F3A5F;font-weight:700}
+.page{width:210mm;height:297mm;margin:0 auto 10px;background:#fff;position:relative;overflow:hidden;break-after:page}
+.page:last-child{break-after:auto}
+.c{position:absolute;width:75mm;height:75mm;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:4mm}
+.guide .c{outline:0.3mm dashed #999}
+.guide .c::after{content:'포스트잇 붙이는 자리';position:absolute;bottom:2mm;font-size:7pt;color:#aaa}
+.c small{color:#9A7420;font-weight:700;font-size:8.5pt}
+.c h2{margin:0.5mm 0 2mm;font-size:17pt;color:#1F3A5F}
+.c .q{width:36mm;height:36mm}
+.c .q img,.c .q canvas{width:36mm!important;height:36mm!important}
+.c p{margin:2mm 0 0;font-size:8.5pt;line-height:1.45;word-break:keep-all}
+.c .r{font-size:6.8pt;color:#666;margin-top:1mm}
+.guide .c>*{visibility:hidden}
+@media print{body{background:#fff}.tip{display:none}.page{margin:0}}
 </style>
 </head>
 <body>
-<div class="tip">모든 QR이 같습니다. 장수는 주소 끝 <b>?n=9</b> 숫자로 바꿀 수 있습니다. 인쇄: Ctrl+P → A4, 배율 100%. 점선을 따라 잘라 테이블에 두세요.</div>
-<div class="sheet" id="s"></div>
+<div class="tip" id="tip"></div>
+<div id="pages"></div>
 <script>
-const n=Math.min(30,Math.max(1,parseInt(new URLSearchParams(location.search).get('n')||'9',10)||9));
+const P=new URLSearchParams(location.search);
+const n=Math.min(36,Math.max(1,parseInt(P.get('n')||'6',10)||6));
+const guide=P.get('guide')==='1';
 const url='https://arakoong.github.io/ho/mission.html';
-const s=document.getElementById('s');
-for(let t=1;t<=n;t++){
+// A4 210x297mm, 7.5cm 포스트잇 2열 x 3행 (가로 간격 10mm, 세로 간격 10mm)
+const W=75,GX=10,GY=10,X0=(210-2*W-GX)/2,Y0=(297-3*W-2*GY)/2;
+document.getElementById('tip').innerHTML=guide
+ ?'<b>① 위치 안내용</b> — 이 장을 A4에 인쇄한 뒤 점선 칸 위에 7.5cm 포스트잇을 붙이세요. (포스트잇 접착 부분이 위쪽으로 오게)<br>그다음 <a href="qr.html?n='+n+'">② QR 인쇄용</a> 화면에서 같은 종이를 다시 넣고 인쇄합니다.'
+ :'<b>② QR 인쇄용</b> (테두리 없음) — 포스트잇을 붙인 A4를 프린터에 넣고 Ctrl+P → 용지 A4, <b>여백 없음</b>, <b>배율 100%(실제 크기)</b>로 인쇄하세요. 한 장에 6개.<br>포스트잇 붙일 자리가 필요하면 먼저 <a href="qr.html?guide=1&n='+n+'">① 위치 안내용</a>을 인쇄하세요. 장수는 주소 끝 <b>?n=12</b>처럼 바꿀 수 있어요. 처음엔 일반 종이로 한 번 시험 인쇄해 보세요.';
+const wrap=document.getElementById('pages');let page;
+for(let i=0;i<n;i++){
+  if(i%6===0){page=document.createElement('div');page.className='page'+(guide?' guide':'');wrap.appendChild(page)}
+  const k=i%6,col=k%2,row=Math.floor(k/2);
   const c=document.createElement('div');c.className='c';
-  c.innerHTML=`<small>생활인의 밤</small><h2>사진 미션</h2><div class="q" id="q${t}"></div><p><b>QR을 찍고</b><br>우리 테이블 사진 미션에 도전하세요! 📸<br><span style="font-size:8pt;color:#666">미션은 진행자가 공개하면 나타나요</span></p><div class="r">사진은 단톡방에 · 베스트 사진은 다음 날까지 반응 많은 사진</div>`;
-  s.appendChild(c);
-  new QRCode(document.getElementById('q'+t),{text:url,width:300,height:300,correctLevel:QRCode.CorrectLevel.M});
+  c.style.left=(X0+col*(W+GX))+'mm';c.style.top=(Y0+row*(W+GY))+'mm';
+  c.innerHTML=`<small>생활인의 밤</small><h2>사진 미션</h2><div class="q" id="q${i}"></div><p><b>QR을 찍고</b> 우리 테이블<br>사진 미션에 도전하세요! 📸</p><div class="r">미션은 진행자가 공개하면 나타나요 · 사진은 단톡방에</div>`;
+  page.appendChild(c);
+  if(!guide)new QRCode(document.getElementById('q'+i),{text:url,width:300,height:300,correctLevel:QRCode.CorrectLevel.M});
 }
 </script>
 </body>

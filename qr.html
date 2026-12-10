@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>테이블 사진 미션 QR (인쇄용)</title>
+<title>사진 미션 QR (인쇄용)</title>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <style>
 @page{size:A4;margin:10mm}
@@ -22,17 +22,17 @@ body{margin:0;font-family:'Noto Sans KR','Apple SD Gothic Neo','Malgun Gothic',s
 </style>
 </head>
 <body>
-<div class="tip">테이블 수는 주소 끝 <b>?n=9</b> 숫자로 바꿀 수 있습니다. 인쇄: Ctrl+P → A4, 배율 100%. 점선을 따라 잘라 테이블에 두세요.</div>
+<div class="tip">모든 QR이 같습니다. 장수는 주소 끝 <b>?n=9</b> 숫자로 바꿀 수 있습니다. 인쇄: Ctrl+P → A4, 배율 100%. 점선을 따라 잘라 테이블에 두세요.</div>
 <div class="sheet" id="s"></div>
 <script>
 const n=Math.min(30,Math.max(1,parseInt(new URLSearchParams(location.search).get('n')||'9',10)||9));
-const base='https://arakoong.github.io/ho/mission.html?t=';
+const url='https://arakoong.github.io/ho/mission.html';
 const s=document.getElementById('s');
 for(let t=1;t<=n;t++){
   const c=document.createElement('div');c.className='c';
-  c.innerHTML=`<small>생활인의 밤</small><h2>${t}번 테이블</h2><div class="q" id="q${t}"></div><p><b>QR을 찍고</b><br>테이블 사진 미션에 도전하세요! 📸</p><div class="r">사진은 단톡방에 · 베스트 사진은 다음 날까지 반응 많은 사진</div>`;
+  c.innerHTML=`<small>생활인의 밤</small><h2>사진 미션</h2><div class="q" id="q${t}"></div><p><b>QR을 찍고</b><br>우리 테이블 사진 미션에 도전하세요! 📸<br><span style="font-size:8pt;color:#666">미션은 진행자가 공개하면 나타나요</span></p><div class="r">사진은 단톡방에 · 베스트 사진은 다음 날까지 반응 많은 사진</div>`;
   s.appendChild(c);
-  new QRCode(document.getElementById('q'+t),{text:base+t,width:300,height:300,correctLevel:QRCode.CorrectLevel.M});
+  new QRCode(document.getElementById('q'+t),{text:url,width:300,height:300,correctLevel:QRCode.CorrectLevel.M});
 }
 </script>
 </body>
